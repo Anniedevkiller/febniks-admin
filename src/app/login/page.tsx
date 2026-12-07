@@ -47,6 +47,12 @@ function LoginFormContent() {
       toast.error("Access denied");
     } else if (errParam === "invalid_recovery_link") {
       setErrorMsg("Password recovery link is invalid or has expired.");
+    } else if (errParam === "missing_config") {
+      setErrorMsg(
+        "Supabase environment variables are missing in this deployment. Please configure NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in Vercel and redeploy."
+      );
+    } else if (errParam === "auth_error") {
+      setErrorMsg("Unable to verify your session. Please sign in again.");
     }
   }, [searchParams]);
 
