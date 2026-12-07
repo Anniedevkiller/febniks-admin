@@ -33,7 +33,6 @@ function LoginFormContent() {
 
   const router = useRouter();
   const searchParams = useSearchParams();
-  const supabase = createClient();
 
   useEffect(() => {
     const savedEmail = localStorage.getItem("febniks_remember_email");
@@ -57,6 +56,7 @@ function LoginFormContent() {
     setIsLoading(true);
 
     try {
+      const supabase = createClient();
       const { data, error } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
@@ -110,6 +110,7 @@ function LoginFormContent() {
 
     setIsResetting(true);
     try {
+      const supabase = createClient();
       const siteUrl =
         process.env.NEXT_PUBLIC_SITE_URL ||
         (typeof window !== "undefined" ? window.location.origin : "");
