@@ -2,11 +2,12 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Lock, ArrowRight, ChefHat, Eye, EyeOff, ShieldCheck } from "lucide-react";
+import { Lock, ArrowRight, Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export default function ResetPasswordPage() {
   const [password, setPassword] = useState("");
@@ -73,14 +74,11 @@ export default function ResetPasswordPage() {
         transition={{ duration: 0.5 }}
         className="w-full max-w-md bg-white rounded-3xl p-8 shadow-xl border border-border"
       >
-        <div className="flex items-center gap-3 mb-8">
-          <div className="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center">
-            <ChefHat className="w-7 h-7 text-primary" />
-          </div>
-          <div>
-            <h1 className="text-xl font-black text-gray-900 font-display">FEBNIKS KITCHEN</h1>
-            <p className="text-xs text-gray-500 font-medium">Admin Security Recovery</p>
-          </div>
+        <div className="flex items-center justify-between gap-3 mb-8">
+          <BrandLogo variant="horizontal" tone="light-bg" />
+          <span className="text-[10px] text-gray-500 font-bold uppercase tracking-widest">
+            Security Recovery
+          </span>
         </div>
 
         <div className="mb-8">

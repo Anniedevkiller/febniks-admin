@@ -6,7 +6,6 @@ import {
   Lock, 
   Mail, 
   ArrowRight, 
-  ChefHat, 
   ShieldCheck, 
   Eye, 
   EyeOff,
@@ -17,6 +16,7 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
+import { BrandLogo } from "@/components/BrandLogo";
 
 function LoginFormContent() {
   const [email, setEmail] = useState("");
@@ -153,11 +153,18 @@ function LoginFormContent() {
                animate={{ opacity: 1, y: 0 }}
                transition={{ duration: 0.8 }}
             >
-               <div className="flex items-center gap-4 mb-8">
-                  <div className="w-16 h-16 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl flex items-center justify-center">
-                    <ChefHat className="w-10 h-10 text-white" />
+               <div className="flex items-center gap-5 mb-8">
+                  <div className="w-20 h-20 bg-white/10 backdrop-blur-md border border-accent/40 rounded-2xl flex items-center justify-center p-2 shadow-xl shrink-0">
+                    <BrandLogo variant="mark" tone="dark-bg" markClassName="w-full h-full" />
                   </div>
-                  <h1 className="text-4xl font-black font-display tracking-tight">FEBNIKS KITCHEN</h1>
+                  <div>
+                    <h1 className="text-4xl font-black font-display tracking-tight leading-none">
+                      FEBNIKS <span className="text-accent">FFC</span>
+                    </h1>
+                    <p className="text-xs font-bold uppercase tracking-[0.28em] text-accent/90 mt-2">
+                      Fish Cuisine • Admin
+                    </p>
+                  </div>
                </div>
                <h2 className="text-6xl font-black font-display mb-6 leading-tight">Master Your <span className="text-accent">Culinary</span> Empire.</h2>
                <p className="text-white/70 text-lg font-medium leading-relaxed mb-10">
@@ -185,9 +192,8 @@ function LoginFormContent() {
             transition={{ duration: 0.6, delay: 0.2 }}
             className="w-full max-w-md"
           >
-             <div className="lg:hidden flex items-center gap-3 mb-10">
-                <ChefHat className="w-8 h-8 text-primary" />
-                <h1 className="text-2xl font-black text-primary font-display">FEBNIKS</h1>
+             <div className="lg:hidden mb-10">
+                <BrandLogo variant="horizontal" tone="light-bg" />
              </div>
 
              <div className="mb-10">

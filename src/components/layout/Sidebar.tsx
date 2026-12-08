@@ -23,6 +23,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { signOutAdmin } from "@/lib/auth";
+import { BrandLogo } from "@/components/BrandLogo";
 
 const menuItems = [
   { name: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
@@ -105,21 +106,23 @@ export function Sidebar({ isCollapsed, setIsCollapsed, isMobileOpen, setIsMobile
       )}
     >
       {/* Brand Logo */}
-      <div className="h-20 flex items-center justify-between px-6 border-b border-white/10 shrink-0 overflow-hidden">
-        <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 bg-accent rounded-xl flex items-center justify-center shadow-lg shrink-0">
-            <UtensilsCrossed className="text-white w-6 h-6" />
-          </div>
-          {(!isCollapsed || isMobile) && (
-            <motion.div
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              className="font-display font-bold text-xl tracking-tight"
-            >
-              FEBNIKS <span className="text-accent">KITCHEN</span>
-            </motion.div>
-          )}
-        </div>
+      <div className={cn(
+        "h-20 flex items-center border-b border-white/10 shrink-0 overflow-hidden",
+        isCollapsed && !isMobile ? "justify-center px-3" : "justify-between px-6"
+      )}>
+        {isCollapsed && !isMobile ? (
+          <Link
+            href="/dashboard"
+            title="Febniks Fish Cuisine"
+            className="w-11 h-11 bg-white/10 border border-accent/30 rounded-xl flex items-center justify-center p-1 hover:bg-white/15 transition-colors"
+          >
+            <BrandLogo variant="mark" tone="dark-bg" markClassName="w-full h-full" />
+          </Link>
+        ) : (
+          <Link href="/dashboard" className="min-w-0">
+            <BrandLogo variant="horizontal" tone="dark-bg" />
+          </Link>
+        )}
 
         {/* Mobile Close Button */}
         {isMobile && (
