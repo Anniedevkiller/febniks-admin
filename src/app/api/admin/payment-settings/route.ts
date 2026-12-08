@@ -1,32 +1,37 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAdmin } from "@/lib/auth-guard";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { paymentSettingsSchema } from "@/lib/validations";
 
 export async function GET() {
   const auth = await requireAdmin();
   if (!auth.authorized) return auth.response;
 
-  const adminSupabase = createAdminClient();
-  const { data, error } = await adminSupabase
-    .from("payment_settings")
-    .select("*")
-    .eq("id", 1)
-    .maybeSingle();
+  try {
+    const adminSupabase = auth.db;
+    const { data, error } = await adminSupabase
+      .from("payment_settings")
+      .select("*")
+      .eq("id", 1)
+      .maybeSingle();
 
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    return NextResponse.json({
+      settings: data || {
+        id: 1,
+        bank_name: "Moniepoint MFB",
+        account_name: "FEBNIKS KITCHEN",
+        account_number: "0000000000",
+        instructions: "Use your Order Number as the transfer narration/remark.",
+      },
+    });
+  } catch (err: unknown) {
+    const message =
+      err instanceof Error ? err.message : "Failed to load payment settings";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
-
-  return NextResponse.json({
-    settings: data || {
-      id: 1,
-      bank_name: "Moniepoint MFB",
-      account_name: "FEBNIKS KITCHEN",
-      account_number: "0000000000",
-      instructions: "Use your Order Number as the transfer narration/remark.",
-    },
-  });
 }
 
 export async function PUT(request: NextRequest) {
@@ -43,7 +48,7 @@ export async function PUT(request: NextRequest) {
       );
     }
 
-    const adminSupabase = createAdminClient();
+    const adminSupabase = auth.db;
     const { data, error } = await adminSupabase
       .from("payment_settings")
       .upsert(

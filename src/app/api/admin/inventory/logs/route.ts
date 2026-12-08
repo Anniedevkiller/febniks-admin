@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAdmin } from "@/lib/auth-guard";
-import { createAdminClient } from "@/lib/supabase/admin";
 
 export async function GET(request: NextRequest) {
   const auth = await requireAdmin();
@@ -11,7 +10,7 @@ export async function GET(request: NextRequest) {
   const limit = Math.min(Number(searchParams.get("limit") || 50), 100);
 
   try {
-    const adminSupabase = createAdminClient();
+    const adminSupabase = auth.db;
 
     let query = adminSupabase
       .from("inventory_logs")

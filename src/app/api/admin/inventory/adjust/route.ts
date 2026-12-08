@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAdmin } from "@/lib/auth-guard";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { inventoryAdjustSchema } from "@/lib/validations";
 
 export async function POST(request: NextRequest) {
@@ -24,7 +23,7 @@ export async function POST(request: NextRequest) {
     }
 
     const { p_item_id, p_change, p_reason, p_note } = parsed.data;
-    const adminSupabase = createAdminClient();
+    const adminSupabase = auth.db;
 
     const { data: updatedQuantity, error } = await adminSupabase.rpc("adjust_inventory", {
       p_item_id,

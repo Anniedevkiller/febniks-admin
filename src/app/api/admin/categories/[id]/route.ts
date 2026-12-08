@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth-guard";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { categoryUpdateSchema } from "@/lib/validations";
 
 const idSchema = z.string().uuid("Invalid category ID");
@@ -28,8 +27,7 @@ export async function PATCH(
       );
     }
 
-    const adminSupabase = createAdminClient();
-    const { data, error } = await adminSupabase
+    const { data, error } = await auth.db
       .from("categories")
       .update(parsed.data)
       .eq("id", id)
@@ -41,8 +39,10 @@ export async function PATCH(
     }
 
     return NextResponse.json({ category: data });
-  } catch {
-    return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+  } catch (err: unknown) {
+    const message =
+      err instanceof Error ? err.message : "Failed to update category";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
 
@@ -58,12 +58,17 @@ export async function DELETE(
     return NextResponse.json({ error: "Invalid category ID" }, { status: 400 });
   }
 
-  const adminSupabase = createAdminClient();
-  const { error } = await adminSupabase.from("categories").delete().eq("id", id);
+  try {
+    const { error } = await auth.db.from("categories").delete().eq("id", id);
 
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 400 });
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+
+    return NextResponse.json({ success: true });
+  } catch (err: unknown) {
+    const message =
+      err instanceof Error ? err.message : "Failed to delete category";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
-
-  return NextResponse.json({ success: true });
 }

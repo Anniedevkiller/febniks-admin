@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAdmin } from "@/lib/auth-guard";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { mealSchema } from "@/lib/validations";
 import {
   ensureUniqueMealSlug,
@@ -13,18 +12,24 @@ export async function GET() {
   const auth = await requireAdmin();
   if (!auth.authorized) return auth.response;
 
-  const adminSupabase = createAdminClient();
-  const { data, error } = await adminSupabase
-    .from("meals")
-    .select("*, categories(*), meal_sizes(*)")
-    .order("name", { ascending: true });
+  try {
+    const adminSupabase = auth.db;
+    const { data, error } = await adminSupabase
+      .from("meals")
+      .select("*, categories(*), meal_sizes(*)")
+      .order("name", { ascending: true });
 
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    const meals = (data ?? []).map((m) => sortMealSizes(m as Meal));
+    return NextResponse.json({ meals });
+  } catch (err: unknown) {
+    const message =
+      err instanceof Error ? err.message : "Failed to load meals";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
-
-  const meals = (data ?? []).map((m) => sortMealSizes(m as Meal));
-  return NextResponse.json({ meals });
 }
 
 export async function POST(request: NextRequest) {
@@ -41,7 +46,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const adminSupabase = createAdminClient();
+    const adminSupabase = auth.db;
     const { sizes = [], slug: rawSlug, price, ...rest } = parsed.data;
 
     // Verify category exists
@@ -111,7 +116,9 @@ export async function POST(request: NextRequest) {
 
     const fullMeal = await fetchMealWithRelations(adminSupabase, insertedMeal.id);
     return NextResponse.json({ meal: fullMeal }, { status: 201 });
-  } catch {
-    return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+  } catch (err: unknown) {
+    const message =
+      err instanceof Error ? err.message : "Failed to save meal";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

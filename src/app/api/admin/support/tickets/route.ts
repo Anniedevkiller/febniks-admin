@@ -1,71 +1,76 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAdmin } from "@/lib/auth-guard";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { ticketCreateSchema } from "@/lib/validations";
 
 export async function GET(request: NextRequest) {
   const auth = await requireAdmin();
   if (!auth.authorized) return auth.response;
 
-  const { searchParams } = new URL(request.url);
-  const status = searchParams.get("status");
-  const priority = searchParams.get("priority");
-  const type = searchParams.get("type");
-  const search = searchParams.get("search");
+  try {
+    const { searchParams } = new URL(request.url);
+    const status = searchParams.get("status");
+    const priority = searchParams.get("priority");
+    const type = searchParams.get("type");
+    const search = searchParams.get("search");
 
-  const adminSupabase = createAdminClient();
+    const adminSupabase = auth.db;
 
-  let query = adminSupabase
-    .from("support_tickets")
-    .select(`
-      *,
-      profiles:user_id (
-        id,
-        full_name,
-        email,
-        phone,
-        avatar_url,
-        role
-      ),
-      orders:order_id (
-        id,
-        order_number,
-        status,
-        total
-      )
-    `)
-    .order("last_message_at", { ascending: false });
+    let query = adminSupabase
+      .from("support_tickets")
+      .select(`
+        *,
+        profiles:user_id (
+          id,
+          full_name,
+          email,
+          phone,
+          avatar_url,
+          role
+        ),
+        orders:order_id (
+          id,
+          order_number,
+          status,
+          total
+        )
+      `)
+      .order("last_message_at", { ascending: false });
 
-  if (status && status !== "all") {
-    query = query.eq("status", status);
+    if (status && status !== "all") {
+      query = query.eq("status", status);
+    }
+    if (priority && priority !== "all") {
+      query = query.eq("priority", priority);
+    }
+    if (type && type !== "all") {
+      query = query.eq("type", type);
+    }
+
+    const { data, error } = await query;
+
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    let tickets = data || [];
+
+    if (search && search.trim()) {
+      const q = search.trim().toLowerCase();
+      tickets = tickets.filter((t: any) => {
+        const matchNumber = t.ticket_number?.toLowerCase().includes(q);
+        const matchSubject = t.subject?.toLowerCase().includes(q);
+        const matchCustomer = t.profiles?.full_name?.toLowerCase().includes(q) || t.profiles?.email?.toLowerCase().includes(q);
+        const matchOrder = t.orders?.order_number?.toLowerCase().includes(q);
+        return matchNumber || matchSubject || matchCustomer || matchOrder;
+      });
+    }
+
+    return NextResponse.json({ tickets });
+  } catch (err: unknown) {
+    const message =
+      err instanceof Error ? err.message : "Failed to load tickets";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
-  if (priority && priority !== "all") {
-    query = query.eq("priority", priority);
-  }
-  if (type && type !== "all") {
-    query = query.eq("type", type);
-  }
-
-  const { data, error } = await query;
-
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
-  }
-
-  let tickets = data || [];
-
-  if (search && search.trim()) {
-    const q = search.trim().toLowerCase();
-    tickets = tickets.filter((t: any) => {
-      const matchNumber = t.ticket_number?.toLowerCase().includes(q);
-      const matchSubject = t.subject?.toLowerCase().includes(q);
-      const matchCustomer = t.profiles?.full_name?.toLowerCase().includes(q) || t.profiles?.email?.toLowerCase().includes(q);
-      const matchOrder = t.orders?.order_number?.toLowerCase().includes(q);
-      return matchNumber || matchSubject || matchCustomer || matchOrder;
-    });
-  }
-
-  return NextResponse.json({ tickets });
 }
 
 export async function POST(request: NextRequest) {
@@ -82,7 +87,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const adminSupabase = createAdminClient();
+    const adminSupabase = auth.db;
 
     // Determine target user_id for the ticket
     let targetUserId = parsed.data.user_id;

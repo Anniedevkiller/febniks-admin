@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth-guard";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { updateOrderStatusSchema } from "@/lib/validations";
 import { VALID_FULFILLMENT_TRANSITIONS, type Order, type OrderItem, type OrderStatus } from "@/lib/types";
 import { sendOrderStatusUpdateEmail } from "@/lib/email";
@@ -35,7 +34,7 @@ export async function POST(
     );
   }
 
-  const adminSupabase = createAdminClient();
+  const adminSupabase = auth.db;
   const { data: existingOrder, error: fetchError } = await adminSupabase
     .from("orders")
     .select("*, order_items(*)")

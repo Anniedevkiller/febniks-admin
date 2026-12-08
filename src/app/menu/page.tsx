@@ -20,7 +20,7 @@ import {
   AlertTriangle,
   Check
 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, parseResponseJson } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import type { Category, Meal, MealSizeName } from "@/lib/types";
@@ -119,8 +119,8 @@ export default function MenuPage() {
         fetch("/api/admin/categories"),
         fetch("/api/admin/meals"),
       ]);
-      const catJson = await catRes.json();
-      const mealJson = await mealRes.json();
+      const catJson = await parseResponseJson<{ categories?: Category[] }>(catRes);
+      const mealJson = await parseResponseJson<{ meals?: Meal[] }>(mealRes);
 
       if (!catRes.ok) throw new Error(catJson.error || "Failed to load categories");
       if (!mealRes.ok) throw new Error(mealJson.error || "Failed to load meals");
@@ -254,7 +254,7 @@ export default function MenuPage() {
         method: "POST",
         body: formData,
       });
-      const json = await res.json();
+      const json = await parseResponseJson<{ image_url: string }>(res);
       if (!res.ok) {
         throw new Error(json.error || "Upload failed");
       }
@@ -335,7 +335,7 @@ export default function MenuPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const json = await res.json();
+      const json = await parseResponseJson<{ meal: Meal }>(res);
       if (!res.ok) {
         throw new Error(json.error || "Failed to save meal");
       }
@@ -365,7 +365,7 @@ export default function MenuPage() {
       const res = await fetch(`/api/admin/meals/${deletingMeal.id}`, {
         method: "DELETE",
       });
-      const json = await res.json();
+      const json = await parseResponseJson<{ success: boolean }>(res);
       if (!res.ok) throw new Error(json.error || "Failed to delete meal");
       setMeals((prev) => prev.filter((m) => m.id !== deletingMeal.id));
       toast.success(`${deletingMeal.name} removed from menu`);
@@ -389,7 +389,7 @@ export default function MenuPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ is_available: nextVal }),
       });
-      const json = await res.json();
+      const json = await parseResponseJson<{ meal: Meal }>(res);
       if (!res.ok) throw new Error(json.error || "Failed to update availability");
       setMeals((prev) => prev.map((m) => (m.id === meal.id ? json.meal : m)));
       toast.info(`${meal.name} is now ${nextVal ? "Available" : "Unavailable"}`);
@@ -413,7 +413,7 @@ export default function MenuPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ is_featured: nextVal }),
       });
-      const json = await res.json();
+      const json = await parseResponseJson<{ meal: Meal }>(res);
       if (!res.ok) throw new Error(json.error || "Failed to update featured status");
       setMeals((prev) => prev.map((m) => (m.id === meal.id ? json.meal : m)));
       toast.info(
@@ -449,7 +449,7 @@ export default function MenuPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const json = await res.json();
+      const json = await parseResponseJson<{ category: Category }>(res);
       if (!res.ok) throw new Error(json.error || "Failed to save category");
 
       if (editingCategory) {
@@ -484,7 +484,7 @@ export default function MenuPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ is_active: !cat.is_active }),
       });
-      const json = await res.json();
+      const json = await parseResponseJson<{ category: Category }>(res);
       if (!res.ok) throw new Error(json.error || "Failed to update category");
       setCategories((prev) =>
         prev.map((c) => (c.id === cat.id ? json.category : c))
@@ -527,7 +527,10 @@ export default function MenuPage() {
         }),
       ]);
 
-      const [jsonA, jsonB] = await Promise.all([resA.json(), resB.json()]);
+      const [jsonA, jsonB] = await Promise.all([
+        parseResponseJson<{ category: Category }>(resA),
+        parseResponseJson<{ category: Category }>(resB),
+      ]);
       if (!resA.ok || !resB.ok) {
         throw new Error(jsonA.error || jsonB.error || "Failed to reorder categories");
       }
@@ -555,7 +558,7 @@ export default function MenuPage() {
       const res = await fetch(`/api/admin/categories/${cat.id}`, {
         method: "DELETE",
       });
-      const json = await res.json();
+      const json = await parseResponseJson<{ success: boolean }>(res);
       if (!res.ok) throw new Error(json.error || "Failed to delete category");
       setCategories((prev) => prev.filter((c) => c.id !== cat.id));
       if (activeCategory === cat.id) setActiveCategory("all");
@@ -903,6 +906,21 @@ export default function MenuPage() {
                         </option>
                       ))}
                     </select>
+                    {selectableCategories.length === 0 && (
+                      <div className="mt-1.5 flex items-center justify-between text-[11px] text-amber-700 font-semibold">
+                        <span>No active categories loaded.</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsMealModalOpen(false);
+                            setIsCategoryModalOpen(true);
+                          }}
+                          className="text-primary font-bold hover:underline"
+                        >
+                          Manage Categories
+                        </button>
+                      </div>
+                    )}
                   </div>
 
                   <div className="col-span-2 sm:col-span-1">

@@ -1,23 +1,28 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAdmin } from "@/lib/auth-guard";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { inventoryItemSchema } from "@/lib/validations";
 
 export async function GET() {
   const auth = await requireAdmin();
   if (!auth.authorized) return auth.response;
 
-  const adminSupabase = createAdminClient();
-  const { data: items, error } = await adminSupabase
-    .from("inventory_items")
-    .select("*")
-    .order("name", { ascending: true });
+  try {
+    const adminSupabase = auth.db;
+    const { data: items, error } = await adminSupabase
+      .from("inventory_items")
+      .select("*")
+      .order("name", { ascending: true });
 
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    return NextResponse.json({ items: items || [] });
+  } catch (err: unknown) {
+    const message =
+      err instanceof Error ? err.message : "Failed to load inventory items";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
-
-  return NextResponse.json({ items: items || [] });
 }
 
 export async function POST(request: NextRequest) {
@@ -34,7 +39,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const adminSupabase = createAdminClient();
+    const adminSupabase = auth.db;
     const { data: item, error } = await adminSupabase
       .from("inventory_items")
       .insert({

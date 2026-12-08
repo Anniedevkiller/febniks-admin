@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth-guard";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { mealUpdateSchema } from "@/lib/validations";
 import { ensureUniqueMealSlug, fetchMealWithRelations } from "@/lib/meal-server";
 import type { MealSize } from "@/lib/types";
@@ -30,7 +29,7 @@ export async function PATCH(
       );
     }
 
-    const adminSupabase = createAdminClient();
+    const adminSupabase = auth.db;
     const { data: existing, error: fetchError } = await adminSupabase
       .from("meals")
       .select("*, meal_sizes(*)")
@@ -182,8 +181,10 @@ export async function PATCH(
 
     const updatedMeal = await fetchMealWithRelations(adminSupabase, id);
     return NextResponse.json({ meal: updatedMeal });
-  } catch {
-    return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+  } catch (err: unknown) {
+    const message =
+      err instanceof Error ? err.message : "Failed to update meal";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
 
@@ -199,34 +200,40 @@ export async function DELETE(
     return NextResponse.json({ error: "Invalid meal ID" }, { status: 400 });
   }
 
-  const adminSupabase = createAdminClient();
+  try {
+    const adminSupabase = auth.db;
 
-  // Preserve past orders (order_items keeps meal_name, size_name, unit_price)
-  const { data: mealSizes } = await adminSupabase
-    .from("meal_sizes")
-    .select("id")
-    .eq("meal_id", id);
+    // Preserve past orders (order_items keeps meal_name, size_name, unit_price)
+    const { data: mealSizes } = await adminSupabase
+      .from("meal_sizes")
+      .select("id")
+      .eq("meal_id", id);
 
-  if (mealSizes && mealSizes.length > 0) {
-    const sizeIds = mealSizes.map((s: { id: string }) => s.id);
+    if (mealSizes && mealSizes.length > 0) {
+      const sizeIds = mealSizes.map((s: { id: string }) => s.id);
+      await adminSupabase
+        .from("order_items")
+        .update({ size_id: null })
+        .in("size_id", sizeIds);
+    }
+
     await adminSupabase
       .from("order_items")
-      .update({ size_id: null })
-      .in("size_id", sizeIds);
+      .update({ meal_id: null })
+      .eq("meal_id", id);
+
+    await adminSupabase.from("meal_sizes").delete().eq("meal_id", id);
+
+    const { error } = await adminSupabase.from("meals").delete().eq("id", id);
+
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+
+    return NextResponse.json({ success: true });
+  } catch (err: unknown) {
+    const message =
+      err instanceof Error ? err.message : "Failed to delete meal";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
-
-  await adminSupabase
-    .from("order_items")
-    .update({ meal_id: null })
-    .eq("meal_id", id);
-
-  await adminSupabase.from("meal_sizes").delete().eq("meal_id", id);
-
-  const { error } = await adminSupabase.from("meals").delete().eq("id", id);
-
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 400 });
-  }
-
-  return NextResponse.json({ success: true });
 }

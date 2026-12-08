@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAdmin } from "@/lib/auth-guard";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { inventoryItemUpdateSchema } from "@/lib/validations";
 
 interface RouteParams {
@@ -24,7 +23,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       );
     }
 
-    const adminSupabase = createAdminClient();
+    const adminSupabase = auth.db;
     const updateData: Record<string, unknown> = {
       ...parsed.data,
       updated_at: new Date().toISOString(),
@@ -55,7 +54,7 @@ export async function DELETE(_request: NextRequest, { params }: RouteParams) {
   const { id } = await params;
 
   try {
-    const adminSupabase = createAdminClient();
+    const adminSupabase = auth.db;
 
     const { error } = await adminSupabase
       .from("inventory_items")

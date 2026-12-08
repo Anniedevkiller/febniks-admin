@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth-guard";
-import { createAdminClient } from "@/lib/supabase/admin";
 
 const idSchema = z.string().uuid("Invalid order ID");
 
@@ -17,7 +16,7 @@ export async function GET(
     return NextResponse.json({ error: "Invalid order ID" }, { status: 400 });
   }
 
-  const adminSupabase = createAdminClient();
+  const adminSupabase = auth.db;
   const { data: order, error } = await adminSupabase
     .from("orders")
     .select("*, order_items(*)")

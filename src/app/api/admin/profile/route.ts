@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAdmin } from "@/lib/auth-guard";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { profileUpdateSchema } from "@/lib/validations";
 
 export async function GET() {
@@ -24,7 +23,7 @@ export async function PATCH(request: NextRequest) {
       );
     }
 
-    const adminSupabase = createAdminClient();
+    const adminSupabase = auth.db;
     const { data, error } = await adminSupabase
       .from("profiles")
       .update({

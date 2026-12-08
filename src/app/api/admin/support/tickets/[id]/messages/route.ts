@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth-guard";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { supportMessageSchema } from "@/lib/validations";
 
 const idSchema = z.string().uuid("Invalid ticket ID");
@@ -18,7 +17,7 @@ export async function GET(
     return NextResponse.json({ error: "Invalid ticket ID" }, { status: 400 });
   }
 
-  const adminSupabase = createAdminClient();
+  const adminSupabase = auth.db;
   const { data: messages, error } = await adminSupabase
     .from("support_messages")
     .select(`
@@ -63,7 +62,7 @@ export async function POST(
       );
     }
 
-    const adminSupabase = createAdminClient();
+    const adminSupabase = auth.db;
     const now = new Date().toISOString();
 
     const { data: message, error: messageError } = await adminSupabase

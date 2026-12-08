@@ -1,24 +1,28 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAdmin } from "@/lib/auth-guard";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { categorySchema } from "@/lib/validations";
 
 export async function GET() {
   const auth = await requireAdmin();
   if (!auth.authorized) return auth.response;
 
-  const adminSupabase = createAdminClient();
-  const { data, error } = await adminSupabase
-    .from("categories")
-    .select("*")
-    .order("sort_order", { ascending: true })
-    .order("name", { ascending: true });
+  try {
+    const { data, error } = await auth.db
+      .from("categories")
+      .select("*")
+      .order("sort_order", { ascending: true })
+      .order("name", { ascending: true });
 
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    return NextResponse.json({ categories: data ?? [] });
+  } catch (err: unknown) {
+    const message =
+      err instanceof Error ? err.message : "Failed to load categories";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
-
-  return NextResponse.json({ categories: data ?? [] });
 }
 
 export async function POST(request: NextRequest) {
@@ -35,8 +39,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const adminSupabase = createAdminClient();
-    const { data, error } = await adminSupabase
+    const { data, error } = await auth.db
       .from("categories")
       .insert(parsed.data)
       .select("*")
@@ -47,7 +50,9 @@ export async function POST(request: NextRequest) {
     }
 
     return NextResponse.json({ category: data }, { status: 201 });
-  } catch {
-    return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+  } catch (err: unknown) {
+    const message =
+      err instanceof Error ? err.message : "Failed to create category";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
