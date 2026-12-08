@@ -14,23 +14,87 @@ export const categorySchema = z.object({
 
 export const categoryUpdateSchema = categorySchema.partial();
 
-export const mealSchema = z.object({
-  category_id: z.string().uuid("Valid category is required").nullable().optional(),
+export const mealSizeNameEnum = z.enum(["single", "medium", "large", "family"]);
+
+export const mealSizeSchema = z.object({
+  name: mealSizeNameEnum,
+  price: z.coerce.number().min(0, "Size price must be ₦0 or greater"),
+  is_available: z.boolean().default(true),
+  sort_order: z.coerce.number().int().min(0).default(0),
+});
+
+export const mealBaseObjectSchema = z.object({
+  category_id: z.string().uuid("Please select a valid category"),
   name: z.string().trim().min(1, "Meal name is required").max(150),
   slug: z
     .string()
     .trim()
     .min(1, "Slug is required")
     .max(150)
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug must be lowercase alphanumeric with hyphens"),
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug must be lowercase alphanumeric with hyphens")
+    .optional(),
   description: z.string().trim().max(1000).nullable().optional(),
-  price: z.coerce.number().positive("Price must be greater than 0"),
+  price: z.coerce.number().min(0, "Price must be ₦0 or greater").optional().default(0),
   image_url: z.string().url("Invalid image URL").nullable().optional().or(z.literal("")),
   is_available: z.boolean().default(true),
   is_featured: z.boolean().default(false),
+  sizes: z.array(mealSizeSchema).max(4).optional().default([]),
 });
 
-export const mealUpdateSchema = mealSchema.partial();
+export const mealSchema = mealBaseObjectSchema.superRefine((data, ctx) => {
+  const sizes = data.sizes ?? [];
+  const names = new Set<string>();
+  for (const size of sizes) {
+    if (names.has(size.name)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `Duplicate size "${size.name}" is not allowed`,
+        path: ["sizes"],
+      });
+    }
+    names.add(size.name);
+  }
+
+  if (sizes.length === 0 && (!data.price || data.price <= 0)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "Enter a base price greater than ₦0 or tick at least one size option",
+      path: ["price"],
+    });
+  }
+});
+
+export const mealUpdateSchema = mealBaseObjectSchema
+  .omit({ sizes: true })
+  .partial()
+  .extend({
+    category_id: z.string().uuid("Please select a valid category").optional(),
+    price: z.coerce.number().min(0, "Price must be ₦0 or greater").optional(),
+    sizes: z.array(mealSizeSchema).max(4).optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.sizes !== undefined) {
+      const names = new Set<string>();
+      for (const size of data.sizes) {
+        if (names.has(size.name)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: `Duplicate size "${size.name}" is not allowed`,
+            path: ["sizes"],
+          });
+        }
+        names.add(size.name);
+      }
+
+      if (data.sizes.length === 0 && data.price !== undefined && data.price <= 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Enter a base price greater than ₦0 or tick at least one size option",
+          path: ["price"],
+        });
+      }
+    }
+  });
 
 export const confirmPaymentSchema = z.object({
   admin_note: z.string().trim().max(500).optional().nullable(),

@@ -33,6 +33,17 @@ export interface Category {
   created_at?: string;
 }
 
+export type MealSizeName = "single" | "medium" | "large" | "family";
+
+export interface MealSize {
+  id: string;
+  meal_id: string;
+  name: MealSizeName;
+  price: number;
+  is_available: boolean;
+  sort_order: number;
+}
+
 export interface Meal {
   id: string;
   category_id: string | null;
@@ -45,12 +56,15 @@ export interface Meal {
   is_featured: boolean;
   created_at?: string;
   categories?: Category | null;
+  meal_sizes?: MealSize[];
 }
 
 export interface OrderItem {
   id?: string;
   order_id: string;
   meal_id: string | null;
+  size_id?: string | null;
+  size_name?: string | null;
   meal_name: string;
   unit_price: number;
   quantity: number;
