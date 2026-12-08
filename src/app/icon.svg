@@ -4,25 +4,35 @@
       <stop offset="0%" stop-color="#9B2226" />
       <stop offset="100%" stop-color="#5E1114" />
     </linearGradient>
-    <linearGradient id="iconGold" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFE8A3" />
+    <linearGradient id="iconGold" x1="10" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF0B8" />
       <stop offset="50%" stop-color="#F4A261" />
-      <stop offset="100%" stop-color="#C9812B" />
+      <stop offset="100%" stop-color="#D4882A" />
     </linearGradient>
   </defs>
 
   <rect width="64" height="64" rx="16" fill="url(#iconBg)" />
-  <rect x="2" y="2" width="60" height="60" rx="14" stroke="url(#iconGold)" stroke-opacity="0.45" stroke-width="1.5" />
+  <rect x="2" y="2" width="60" height="60" rx="14" stroke="url(#iconGold)" stroke-opacity="0.5" stroke-width="1.6" />
 
-  <g transform="translate(4, 3) scale(0.28)">
-    <path d="M 38 148 A 74 74 0 0 1 86 30" stroke="url(#iconGold)" stroke-width="5" stroke-linecap="round" />
-    <path d="M 122 33 A 74 74 0 0 1 162 148" stroke="url(#iconGold)" stroke-width="5" stroke-linecap="round" />
+  <g transform="translate(1, 4) scale(0.31)">
+    <!-- Outer arch -->
+    <path d="M 38 148 A 74 74 0 0 1 86 30" stroke="url(#iconGold)" stroke-width="5.5" stroke-linecap="round" />
+    <path d="M 122 33 A 74 74 0 0 1 162 148" stroke="url(#iconGold)" stroke-width="5.5" stroke-linecap="round" />
+    <!-- Steam wisps -->
     <path d="M 97 50 C 90 36, 95 22, 104 12 C 103 24, 110 34, 102 48 Z" fill="url(#iconGold)" />
     <path d="M 114 49 C 113 38, 120 29, 126 20 C 125 31, 129 40, 119 49 Z" fill="url(#iconGold)" />
+    <!-- Leaping fish -->
+    <path d="M 76 66 L 83 52 L 96 58 L 94 64 Z" fill="url(#iconGold)" />
+    <path d="M 62 113 C 62 103, 66 96, 72 91 L 78 97 C 75 103, 73 108, 74 113 Z" fill="url(#iconGold)" />
     <path d="M 70 97 C 72 72, 92 58, 112 63 C 121 65, 127 72, 128 79 C 123 81, 118 81, 114 80 C 117 83, 121 84, 125 84 C 119 91, 108 93, 98 89 C 89 85, 81 89, 77 99 Z" fill="url(#iconGold)" />
-    <ellipse cx="100" cy="114" rx="54" ry="9" fill="#3A0C0F" stroke="url(#iconGold)" stroke-width="4" />
-    <path d="M 46 121 C 32 117, 29 128, 37 132 C 41 134, 45 133, 47 131" stroke="url(#iconGold)" stroke-width="6" stroke-linecap="round" fill="none" />
-    <path d="M 154 121 C 168 117, 171 128, 163 132 C 159 134, 155 133, 153 131" stroke="url(#iconGold)" stroke-width="6" stroke-linecap="round" fill="none" />
-    <path d="M 46 115 C 46 122, 154 122, 154 115 L 150 148 C 148 160, 128 166, 100 166 C 72 166, 52 160, 50 148 Z" fill="#4A1215" stroke="url(#iconGold)" stroke-width="4.5" stroke-linejoin="round" />
+    <circle cx="117" cy="73" r="2.8" fill="#5E1114" />
+    <!-- Pot -->
+    <ellipse cx="100" cy="114" rx="54" ry="9" fill="#3A0C0F" stroke="url(#iconGold)" stroke-width="4.5" />
+    <circle cx="80" cy="114" r="3.6" fill="url(#iconGold)" />
+    <circle cx="98" cy="115" r="4.2" fill="url(#iconGold)" />
+    <circle cx="114" cy="113" r="3.2" fill="url(#iconGold)" />
+    <path d="M 46 121 C 32 117, 29 128, 37 132 C 41 134, 45 133, 47 131" stroke="url(#iconGold)" stroke-width="6.5" stroke-linecap="round" fill="none" />
+    <path d="M 154 121 C 168 117, 171 128, 163 132 C 159 134, 155 133, 153 131" stroke="url(#iconGold)" stroke-width="6.5" stroke-linecap="round" fill="none" />
+    <path d="M 46 115 C 46 122, 154 122, 154 115 L 150 148 C 148 160, 128 166, 100 166 C 72 166, 52 160, 50 148 Z" fill="#4A1215" stroke="url(#iconGold)" stroke-width="5" stroke-linejoin="round" />
   </g>
 </svg>
